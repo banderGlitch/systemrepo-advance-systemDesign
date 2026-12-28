@@ -1,0 +1,29 @@
+import type { CreateTaskInput } from "../task.schema.js";
+import type { Task, TaskRepository } from "./task.repository.js";
+// memory repository for tasks
+// just to replicate this database
+class InMemoryTaskRepository implements TaskRepository {
+    private tasks: Task[] = [];
+
+    async create(data: CreateTaskInput): Promise<Task> {
+        const task: Task = {
+            id: crypto.randomUUID(),
+            title: data.title,
+            description: data.description,
+            priority: data.priority,
+            status: "TODO",
+            createdAt: new Date().toISOString(),
+        };
+
+        this.tasks.push(task);
+
+        return task;
+    }
+
+    async findAll(): Promise<Task[]> {
+        return this.tasks;
+    }
+
+}
+
+export const taskRepository = new InMemoryTaskRepository();
