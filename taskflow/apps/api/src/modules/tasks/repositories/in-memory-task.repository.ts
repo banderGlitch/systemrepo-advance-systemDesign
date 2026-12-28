@@ -24,6 +24,11 @@ class InMemoryTaskRepository implements TaskRepository {
         return this.tasks;
     }
 
+    async findById(id: string): Promise<Task | null> {
+        const task = this.tasks.find((task) => task.id === id);
+        return task ?? null;
+    }
+
 }
 
 export const taskRepository = new InMemoryTaskRepository();

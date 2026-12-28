@@ -1,8 +1,9 @@
 
 import type { RequestHandler } from "express";
 import type { CreateTaskInput } from "./task.schema.js";
+import { BadRequestError } from "../../shared/errors/bad-request-error.js";
 
-import { createTaskService, getAllTasksService } from "./services/task.service.js";
+import { createTaskService, getAllTasksService, getTaskByIdService } from "./services/task.service.js";
 
 
 
@@ -31,6 +32,27 @@ export const getAllTasks: RequestHandler = async (_req, res, next) => {
             success: true,
             message: "Tasks fetched successfully",
             data: tasks,
+        });
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+export const getTaskById: RequestHandler = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+
+        if (typeof id !== "string") {
+            throw new BadRequestError("Invalid task ID");
+        }
+
+        const task = await getTaskByIdService(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Task fetched successfully",
+            data: task,
         });
     } catch (error) {
         next(error);
