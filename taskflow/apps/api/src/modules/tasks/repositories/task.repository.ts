@@ -12,4 +12,5 @@ export interface Task {
 export interface TaskRepository {
     create(data: CreateTaskInput): Promise<Task>;
     findAll(): Promise<Task[]>;
+    findById(id: string): Promise<Task | null>;
 }
