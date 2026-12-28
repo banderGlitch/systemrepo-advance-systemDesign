@@ -2,18 +2,37 @@
 import type { RequestHandler } from "express";
 import type { CreateTaskInput } from "./task.schema.js";
 
-export const createTask: RequestHandler = (req, res) => {
-    const taskData = req.body as CreateTaskInput;
+import { createTaskService, getAllTasksService } from "./services/task.service.js";
 
-    // Temporary response until we connect the database
-    return res.status(201).json({
-        success: true,
-        message: "Task created successfully",
-        data: {
-            id: "temp-task-001",
-            ...taskData,
-            status: "TODO",
-            createdAt: new Date().toISOString(),
-        },
-    });
+
+
+export const createTask: RequestHandler = async (req, res, next) => {
+    try {
+        const taskData = req.body as CreateTaskInput;
+
+        const task = await createTaskService(taskData);
+
+        return res.status(201).json({
+            success: true,
+            message: "Task created successfully",
+            data: task,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const getAllTasks: RequestHandler = async (_req, res, next) => {
+    try {
+        const tasks = await getAllTasksService();
+
+        return res.status(200).json({
+            success: true,
+            message: "Tasks fetched successfully",
+            data: tasks,
+        });
+    } catch (error) {
+        next(error);
+    }
 };
