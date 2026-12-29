@@ -1,9 +1,11 @@
 
 import type { RequestHandler } from "express";
-import type { CreateTaskInput } from "./task.schema.js";
+import type { CreateTaskInput, UpdateTaskInput } from "./task.schema.js";
 import { BadRequestError } from "../../shared/errors/bad-request-error.js";
 
-import { createTaskService, getAllTasksService, getTaskByIdService } from "./services/task.service.js";
+import {
+    createTaskService, getAllTasksService, getTaskByIdService, updateTaskService , deleteTaskService
+} from "./services/task.service.js";
 
 
 
@@ -54,6 +56,51 @@ export const getTaskById: RequestHandler = async (req, res, next) => {
             message: "Task fetched successfully",
             data: task,
         });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const updateTask: RequestHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (typeof id !== "string") {
+            throw new BadRequestError("Invalid task ID");
+        }
+
+        const taskData = req.body as UpdateTaskInput;
+
+        const updatedTask = await updateTaskService(id, taskData);
+
+        return res.status(200).json({
+            success: true,
+            message: "Task updated successfully",
+            data: updatedTask,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const deleteTask: RequestHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (typeof id !== "string") {
+            throw new BadRequestError("Invalid task ID");
+        }
+
+        await deleteTaskService(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Task deleted successfully",
+        });
+
     } catch (error) {
         next(error);
     }
