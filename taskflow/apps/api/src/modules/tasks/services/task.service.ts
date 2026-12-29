@@ -35,3 +35,14 @@ export const updateTaskService = async (
 
     return task;
 };
+
+
+export const deleteTaskService = async (id: string) => {
+    const isDeleted = await taskRepository.delete(id);
+
+    if (!isDeleted) {
+        throw new NotFoundError("Task not found");
+    }
+
+    return true;
+};

@@ -1,5 +1,5 @@
-import type { CreateTaskInput , UpdateTaskInput } from "../task.schema.js";
-import type { Task, TaskRepository  } from "./task.repository.js";
+import type { CreateTaskInput, UpdateTaskInput } from "../task.schema.js";
+import type { Task, TaskRepository } from "./task.repository.js";
 // memory repository for tasks
 // just to replicate this database
 class InMemoryTaskRepository implements TaskRepository {
@@ -30,29 +30,48 @@ class InMemoryTaskRepository implements TaskRepository {
     }
 
     async update(
-    id: string,
-    data: UpdateTaskInput
-): Promise<Task | null> {
+        id: string,
+        data: UpdateTaskInput
+    ): Promise<Task | null> {
 
-    const taskIndex = this.tasks.findIndex(
-        (task) => task.id === id
-    );
+        const taskIndex = this.tasks.findIndex(
+            (task) => task.id === id
+        );
 
-    if (taskIndex === -1) {
-        return null;
+        if (taskIndex === -1) {
+            return null;
+        }
+
+        const existingTask = this.tasks[taskIndex];
+
+        const updatedTask: Task = {
+            ...existingTask,
+            ...data,
+        };
+
+
+
+
+        this.tasks[taskIndex] = updatedTask;
+
+        return updatedTask;
     }
 
-    const existingTask = this.tasks[taskIndex];
 
-    const updatedTask: Task = {
-        ...existingTask,
-        ...data,
-    };
 
-    this.tasks[taskIndex] = updatedTask;
+    async delete(id: string): Promise<boolean> {
+        const taskIndex = this.tasks.findIndex(
+            (task) => task.id === id
+        );
 
-    return updatedTask;
-}
+        if (taskIndex === -1) {
+            return false;
+        }
+
+        this.tasks.splice(taskIndex, 1);
+
+        return true;
+    }
 
 }
 
