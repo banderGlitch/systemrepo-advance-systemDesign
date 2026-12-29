@@ -1,6 +1,6 @@
-import type { CreateTaskInput } from "../task.schema.js";
+import type { CreateTaskInput, UpdateTaskInput } from "../task.schema.js";
 import { taskRepository } from "../repositories/in-memory-task.repository.js";
-import {NotFoundError} from "../../../shared/errors/not-found-error.js";
+import { NotFoundError } from "../../../shared/errors/not-found-error.js";
 
 export const createTaskService = async (taskData: CreateTaskInput) => {
     const task = await taskRepository.create(taskData);
@@ -10,7 +10,7 @@ export const createTaskService = async (taskData: CreateTaskInput) => {
 
 
 export const getAllTasksService = async () => {
-    const tasks = await taskRepository.findAll();    
+    const tasks = await taskRepository.findAll();
 
     return tasks;
 }
@@ -22,3 +22,16 @@ export const getTaskByIdService = async (id: string) => {
     }
     return task;
 }
+
+export const updateTaskService = async (
+    id: string,
+    data: UpdateTaskInput
+) => {
+    const task = await taskRepository.update(id, data);
+
+    if (!task) {
+        throw new NotFoundError("Task not found");
+    }
+
+    return task;
+};

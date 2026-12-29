@@ -1,5 +1,5 @@
-import type { CreateTaskInput } from "../task.schema.js";
-import type { Task, TaskRepository } from "./task.repository.js";
+import type { CreateTaskInput , UpdateTaskInput } from "../task.schema.js";
+import type { Task, TaskRepository  } from "./task.repository.js";
 // memory repository for tasks
 // just to replicate this database
 class InMemoryTaskRepository implements TaskRepository {
@@ -28,6 +28,31 @@ class InMemoryTaskRepository implements TaskRepository {
         const task = this.tasks.find((task) => task.id === id);
         return task ?? null;
     }
+
+    async update(
+    id: string,
+    data: UpdateTaskInput
+): Promise<Task | null> {
+
+    const taskIndex = this.tasks.findIndex(
+        (task) => task.id === id
+    );
+
+    if (taskIndex === -1) {
+        return null;
+    }
+
+    const existingTask = this.tasks[taskIndex];
+
+    const updatedTask: Task = {
+        ...existingTask,
+        ...data,
+    };
+
+    this.tasks[taskIndex] = updatedTask;
+
+    return updatedTask;
+}
 
 }
 
