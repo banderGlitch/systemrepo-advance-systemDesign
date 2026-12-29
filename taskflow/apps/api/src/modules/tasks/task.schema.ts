@@ -21,7 +21,6 @@ export const createTaskSchema = z.object({
 )
 
 
-
 export const updateTaskSchema = z
     .object({
         title: z.string()
@@ -49,8 +48,41 @@ export const updateTaskSchema = z
     );
 
 
+
+export const getTasksQuerySchema = z.object({
+    page: z.coerce.number().int().min(1).default(1),
+
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+
+    status: z.enum([
+        "TODO",
+        "IN_PROGRESS",
+        "IN_REVIEW",
+        "DONE",
+    ]).optional(),
+
+    priority: z.enum([
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+    ]).optional(),
+
+    sortBy: z.enum([
+        "createdAt",
+        "title",
+        "priority",
+    ]).default("createdAt"),
+
+    sortOrder: z.enum([
+        "asc",
+        "desc",
+    ]).default("desc"),
+
+    search: z.string().trim().min(1).optional(),
+});
+
+export type GetTasksQuery = z.infer<typeof getTasksQuerySchema>;
+
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
-
-
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
