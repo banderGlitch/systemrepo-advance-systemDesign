@@ -1,4 +1,4 @@
-import type { CreateTaskInput , UpdateTaskInput} from "../task.schema.js";
+import type { CreateTaskInput , UpdateTaskInput , GetTasksQuery   } from "../task.schema.js";
 
 export interface Task {
     id: string;
@@ -9,11 +9,22 @@ export interface Task {
     createdAt: string;
 }
 
+
+export interface PaginatedTasks {
+    tasks: Task[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}
+
 export interface TaskRepository {
     create(data: CreateTaskInput): Promise<Task>;
-    findAll(): Promise<Task[]>;
     findById(id: string): Promise<Task | null>;
     update(id: string, data: UpdateTaskInput): Promise<Task | null>;
     delete(id: string): Promise<boolean>;
+    findAll(query: GetTasksQuery): Promise<PaginatedTasks>;
 
 }
+
+

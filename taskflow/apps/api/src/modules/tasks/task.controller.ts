@@ -1,6 +1,6 @@
 
 import type { RequestHandler } from "express";
-import type { CreateTaskInput, UpdateTaskInput } from "./task.schema.js";
+import type { CreateTaskInput, GetTasksQuery, UpdateTaskInput } from "./task.schema.js";
 import { BadRequestError } from "../../shared/errors/bad-request-error.js";
 
 import {
@@ -26,19 +26,26 @@ export const createTask: RequestHandler = async (req, res, next) => {
 };
 
 
-export const getAllTasks: RequestHandler = async (_req, res, next) => {
+export const getAllTasks: RequestHandler = async (req, res, next) => {
     try {
-        const tasks = await getAllTasksService();
+        const query = res.locals.validatedQuery as GetTasksQuery;
+
+        const result = await getAllTasksService(query);
 
         return res.status(200).json({
             success: true,
             message: "Tasks fetched successfully",
-            data: tasks,
+            data: result.tasks,
+            pagination: {
+                total: result.total,
+                page: result.page,
+                limit: result.limit,
+                totalPages: result.totalPages,
+            },
         });
     } catch (error) {
         next(error);
     }
-
 };
 
 export const getTaskById: RequestHandler = async (req, res, next) => {
