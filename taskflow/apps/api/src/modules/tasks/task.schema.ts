@@ -77,6 +77,8 @@ export const getTasksQuerySchema = z.object({
         "asc",
         "desc",
     ]).default("desc"),
+
+    search: z.string().trim().min(1).optional(),
 });
 
 export type GetTasksQuery = z.infer<typeof getTasksQuerySchema>;

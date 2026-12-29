@@ -35,10 +35,20 @@ class InMemoryTaskRepository implements TaskRepository {
             priority,
             sortBy,
             sortOrder,
+            search,
         } = query;
 
         // 1. Filter tasks
         let filteredTasks = [...this.tasks];
+
+        if (search) {
+            const searchTerm = search.toLowerCase();
+
+            filteredTasks = filteredTasks.filter((task) =>
+                task.title.toLowerCase().includes(searchTerm) ||
+                task.description.toLowerCase().includes(searchTerm)
+            );
+        }
 
         if (status) {
             filteredTasks = filteredTasks.filter(
