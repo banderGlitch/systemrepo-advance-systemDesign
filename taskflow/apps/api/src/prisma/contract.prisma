@@ -1,3 +1,4 @@
+
 // use prisma-8
 
 capabilities {
@@ -5,22 +6,138 @@ capabilities {
   +postgresDriver
 }
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+// -------------------------
+// ENUMS
+// -------------------------
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum DocumentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// -------------------------
+// USER MODEL
+// -------------------------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  username     String?  @unique
+  name         String
+  passwordHash String
+  role         Role     @default(EMPLOYEE)
+
+  // Tasks created by this user
+  createdTasks Task[] @relation("TaskCreator")
+
+  // Tasks assigned to this user
+  assignedTasks Task[] @relation("TaskAssignee")
+
+  // Subtasks assigned to this user
+  assignedSubtasks Subtask[] @relation("SubtaskAssignee")
+
+  // Documents created by this user
+  createdDocuments Document[] @relation("DocumentCreator")
+
+  createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+
+  @@index([role])
+}
+
+// -------------------------
+// TASK MODEL
+// -------------------------
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+  priority    Priority   @default(MEDIUM)
+
+  // Task creator
+  createdById Int
+  createdBy   User @relation("TaskCreator", fields: [createdById], references: [id])
+
+  // Employee assigned to the task
+  assignedToId Int?
+  assignedTo   User? @relation("TaskAssignee", fields: [assignedToId], references: [id])
+
+  // Child tasks
+  subtasks Subtask[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([createdById])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([priority])
+}
+
+// -------------------------
+// SUBTASK MODEL
+// -------------------------
+
+model Subtask {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+
+  // Parent task
+  parentTaskId Int
+  parentTask   Task @relation(fields: [parentTaskId], references: [id])
+
+  // Assigned employee
+  assignedToId Int?
+  assignedTo   User? @relation("SubtaskAssignee", fields: [assignedToId], references: [id])
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([parentTaskId])
+  @@index([assignedToId])
+}
+
+// -------------------------
+// DOCUMENT MODEL
+// -------------------------
+
+model Document {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String?
+  content     String
+  status      DocumentStatus @default(DRAFT)
+
+  // Manager who created the document
+  createdById Int
+  createdBy   User @relation("DocumentCreator", fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([createdById])
+  @@index([status])
 }
