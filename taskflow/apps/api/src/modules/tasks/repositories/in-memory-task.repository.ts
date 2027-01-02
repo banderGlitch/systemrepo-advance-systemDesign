@@ -4,10 +4,11 @@ import type { PaginatedTasks, Task, TaskRepository } from "./task.repository.js"
 // just to replicate this database
 class InMemoryTaskRepository implements TaskRepository {
     private tasks: Task[] = [];
+    private nextId: number = 1;
 
     async create(data: CreateTaskInput): Promise<Task> {
         const task: Task = {
-            id: crypto.randomUUID(),
+            id: this.nextId++,
             title: data.title,
             description: data.description,
             priority: data.priority,
@@ -20,7 +21,7 @@ class InMemoryTaskRepository implements TaskRepository {
         return task;
     }
 
-    async findById(id: string): Promise<Task | null> {
+    async findById(id: number): Promise<Task | null> {
         const task = this.tasks.find((task) => task.id === id);
         return task ?? null;
     }
@@ -46,7 +47,7 @@ class InMemoryTaskRepository implements TaskRepository {
 
             filteredTasks = filteredTasks.filter((task) =>
                 task.title.toLowerCase().includes(searchTerm) ||
-                task.description.toLowerCase().includes(searchTerm)
+                (task.description?.toLowerCase().includes(searchTerm) ?? false)
             );
         }
 
@@ -102,7 +103,7 @@ class InMemoryTaskRepository implements TaskRepository {
     }
 
     async update(
-        id: string,
+        id: number,
         data: UpdateTaskInput
     ): Promise<Task | null> {
 
@@ -131,7 +132,7 @@ class InMemoryTaskRepository implements TaskRepository {
 
 
 
-    async delete(id: string): Promise<boolean> {
+    async delete(id: number): Promise<boolean> {
         const taskIndex = this.tasks.findIndex(
             (task) => task.id === id
         );
