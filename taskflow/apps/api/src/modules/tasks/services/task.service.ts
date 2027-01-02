@@ -16,7 +16,7 @@ export const getAllTasksService = async (query: GetTasksQuery) => {
 }
 
 export const getTaskByIdService = async (id: string) => {
-    const task = await taskRepository.findById(id);
+    const task = await taskRepository.findById(Number(id));
     if (!task) {
         throw new NotFoundError("Task not found");
     }
@@ -27,7 +27,7 @@ export const updateTaskService = async (
     id: string,
     data: UpdateTaskInput
 ) => {
-    const task = await taskRepository.update(id, data);
+    const task = await taskRepository.update(Number(id), data);
 
     if (!task) {
         throw new NotFoundError("Task not found");
@@ -38,7 +38,7 @@ export const updateTaskService = async (
 
 
 export const deleteTaskService = async (id: string) => {
-    const isDeleted = await taskRepository.delete(id);
+    const isDeleted = await taskRepository.delete(Number(id));
 
     if (!isDeleted) {
         throw new NotFoundError("Task not found");
